@@ -118,7 +118,7 @@ function authMsg(e) {
   return dict[currentLang][k || 'errUnknown'];
 }
 
-let currentLang = localStorage.getItem('lang') || (navigator.language && navigator.language.toLowerCase().startsWith('pl') ? 'pl' : 'uk');
+let currentLang = localStorage.getItem('lang') || 'pl';
 /* fullFeatures — усі функції (відпустка, L4, донорство, поважна відсутність, поріг PIT, статистика з порогом):
    тепер і для локального профілю, і для акаунта. Саме його отримує compute() як isPremium. */
 let fullFeatures = true;

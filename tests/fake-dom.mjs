@@ -24,7 +24,7 @@ export function findAll(root, pred, out = []) {
 }
 export const hasClass = (n, cls) => ((n.attrs && n.attrs.class) || n.className || '').split(/\s+/).includes(cls);
 
-export function installFakeDom({ groups = {} } = {}) {
+export function installFakeDom({ groups = {}, storedLang = 'uk' } = {}) {
   const elements = new Map();
   const winHandlers = {};
   const groupDefs = { '[data-sync-up]': ['btn-sync-up-calc', 'btn-sync-up-info'], ...groups };
@@ -56,7 +56,9 @@ export function installFakeDom({ groups = {} } = {}) {
   const fire = async (el, type, target = el) => { for (const fn of el.handlers[type] || []) await fn({ target }); };
   const fireWindow = async type => { for (const fn of winHandlers[type] || []) await fn({ type }); };
 
-  const store = new Map();
+  // Більшість історичних інтеграційних сценаріїв перевіряє українські тексти,
+  // тому вони явно моделюють уже збережений вибір користувача.
+  const store = new Map(storedLang ? [['lang', storedLang]] : []);
   globalThis.localStorage = {
     getItem: k => (store.has(k) ? store.get(k) : null),
     setItem: (k, v) => store.set(k, String(v)),

@@ -8,6 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = p => readFileSync(join(root, p), 'utf8');
 const m = JSON.parse(read('manifest.json'));
 const html = read('index.html');
+const app = read('js/app.js');
 const sw = read('sw.js');
 const { dict } = await import('../js/i18n.js');
 
@@ -15,14 +16,17 @@ const { dict } = await import('../js/i18n.js');
 for (const k of ['id', 'name', 'short_name', 'description', 'lang', 'start_url', 'scope', 'display', 'background_color', 'theme_color', 'icons'])
   assert.ok(m[k] !== undefined && m[k] !== '', `manifest: немає "${k}"`);
 assert.equal(m.display, 'standalone');
+assert.equal(m.lang, 'pl', 'основна мова застосунку має бути польською');
+assert.match(app, /localStorage\.getItem\('lang'\) \|\| 'pl'/, 'без збереженого вибору застосунок має запускатися польською');
 assert.ok(m.short_name.length <= 12, 'short_name довший за 12 символів — обрізається на екрані додатків');
 assert.match(m.theme_color, /^#[0-9a-f]{6}$/i); assert.match(m.background_color, /^#[0-9a-f]{6}$/i);
 
 // 2. Узгодженість з застосунком: назва, <title>, колір теми
 assert.equal(m.name, dict.pl.appTitle, 'name у manifest має збігатися з основною (польською) назвою в інтерфейсі (dict.pl.appTitle)');
 assert.equal((html.match(/<title>([^<]*)<\/title>/) || [])[1], m.name, '<title> має збігатися з manifest.name');
+assert.equal((html.match(/<html lang="([^"]+)"/) || [])[1], m.lang, '<html lang> має збігатися з manifest.lang');
 assert.equal((html.match(/<meta name="theme-color" content="([^"]+)"/) || [])[1].toLowerCase(), m.theme_color.toLowerCase(), 'theme_color у manifest ≠ <meta theme-color>');
-assert.ok(/<meta name="description" content="[^"]+"/.test(html), 'немає <meta description>');
+assert.equal((html.match(/<meta name="description" content="([^"]+)"/) || [])[1], m.description, '<meta description> має збігатися з manifest.description');
 assert.ok(/<link rel="manifest" href="manifest\.json">/.test(html));
 
 // 3. Іконки: файл існує, це PNG, заявлений розмір = реальний, purpose не змішаний
